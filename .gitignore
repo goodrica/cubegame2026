@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.verification/
+repo_export_clean/
+Meditative.wav
+downloadedmusic/Meditative.wav
+downloadedmusic/backgroundmusic/afternoon-coffee-2026-04-28-03-46-13-utc.zip
+public/audio/hz-528.wav
+public/audio/meditative.wav

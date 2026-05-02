@@ -1,0 +1,22 @@
+{
+  "name": "chroma-cube",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "test": "tsx scripts/runChecks.ts"
+  },
+  "dependencies": {
+    "three": "^0.177.0"
+  },
+  "devDependencies": {
+    "@types/node": "^25.6.0",
+    "@types/three": "^0.184.0",
+    "tsx": "^4.21.0",
+    "typescript": "^5.8.3",
+    "vite": "^7.0.0"
+  }
+}
