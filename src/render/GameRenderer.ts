@@ -1,8 +1,8 @@
 import {
   AdditiveBlending,
   AmbientLight,
+  BoxGeometry,
   BufferGeometry,
-  CylinderGeometry,
   Clock,
   Color,
   DirectionalLight,
@@ -19,7 +19,6 @@ import {
   Scene,
   Texture,
   TextureLoader,
-  TorusGeometry,
   Vector3,
   WebGLRenderer
 } from 'three';
@@ -31,6 +30,8 @@ import {
   CUBE_SIZE,
   TILE_STEP,
   cubeCenterFor,
+  getPlanetRadius,
+  getTileSurfaceTransform,
   gridToWorld
 } from './layout';
 import { getQuaternionForOrientation } from './orientationQuaternion';
@@ -85,11 +86,19 @@ export class GameRenderer {
   private animationRevision = 0;
   private platformMesh: Mesh | null = null;
   private platformHalo: Mesh | null = null;
+  private cameraUpTarget = new Vector3(0, 1, 0);
   private userYaw = 0;
   private userYawTarget = 0;
   private draggingYaw = false;
   private dragLastX = 0;
+  private dragLastY = 0;
   private readonly dragYawSensitivity = 0.0042;
+  private cameraOrbitYaw = 0;
+  private cameraOrbitYawTarget = 0;
+  private cameraOrbitPitch = 0.28;
+  private cameraOrbitPitchTarget = 0.28;
+  private readonly dragOrbitYawSensitivity = 0.006;
+  private readonly dragOrbitPitchSensitivity = 0.004;
 
   private currentLevel: LevelData;
   private currentSnapshot: GameSnapshot;
@@ -146,6 +155,10 @@ export class GameRenderer {
     this.draggingYaw = false;
     this.userYaw = 0;
     this.userYawTarget = 0;
+    this.cameraOrbitYaw = 0;
+    this.cameraOrbitYawTarget = 0;
+    this.cameraOrbitPitch = 0.28;
+    this.cameraOrbitPitchTarget = 0.28;
     this.boardView.setLevel(level, snapshot);
     this.cubeView.applyLevel(level);
     this.updatePlatformForLevel(level);
@@ -201,6 +214,33 @@ export class GameRenderer {
     this.boardView.updateSnapshot(after);
 
     const cubeRoot = this.cubeView.root;
+
+    if (this.currentLevel.topology === 'torus') {
+      const startSurface = getTileSurfaceTransform(this.currentLevel, before.cube.position);
+      const endSurface = getTileSurfaceTransform(this.currentLevel, after.cube.position);
+      const startPosition = cubeCenterFor(this.currentLevel, before.cube.position);
+      const endPosition = cubeCenterFor(this.currentLevel, after.cube.position);
+      const startQuaternion = startSurface.quaternion
+        .clone()
+        .multiply(getQuaternionForOrientation(before.cube.orientation));
+      const endQuaternion = endSurface.quaternion
+        .clone()
+        .multiply(getQuaternionForOrientation(after.cube.orientation));
+
+      await this.addTween(0.24, (progress) => {
+        const eased = easeInOutCubic(progress);
+        cubeRoot.position.set(
+          lerp(startPosition.x, endPosition.x, eased),
+          lerp(startPosition.y, endPosition.y, eased),
+          lerp(startPosition.z, endPosition.z, eased)
+        );
+        cubeRoot.quaternion.copy(startQuaternion).slerp(endQuaternion, eased);
+      });
+
+      this.syncCube(after);
+      return;
+    }
+
     const start = cubeCenterFor(this.currentLevel, before.cube.position);
     const end = cubeCenterFor(this.currentLevel, after.cube.position);
 
@@ -245,10 +285,15 @@ export class GameRenderer {
     }
 
     const center = cubeCenterFor(this.currentLevel, snapshot.cube.position);
+    const surface = getTileSurfaceTransform(this.currentLevel, snapshot.cube.position);
+    const orientation = getQuaternionForOrientation(snapshot.cube.orientation);
+    const worldOrientation =
+      this.currentLevel.topology === 'torus'
+        ? surface.quaternion.clone().multiply(orientation)
+        : orientation;
+
     this.cubeView.root.position.set(center.x, center.y, center.z);
-    this.cubeView.root.quaternion.copy(
-      getQuaternionForOrientation(snapshot.cube.orientation)
-    );
+    this.cubeView.root.quaternion.copy(worldOrientation);
   }
 
   private addTween(duration: number, update: (progress: number) => void): Promise<void> {
@@ -286,23 +331,28 @@ export class GameRenderer {
     const boardWidth = Math.max(1, (level.width - 1) * TILE_STEP + 1);
     const boardHeight = Math.max(1, (level.height - 1) * TILE_STEP + 1);
     const footprint = Math.max(boardWidth, boardHeight);
-    const distance = 8 + footprint * 0.95;
+    const trippy = this.isTrippyLevel();
+    const distance = trippy ? 9.8 + footprint * 1.08 : 8 + footprint * 0.95;
     const center = gridToWorld(level, {
       row: (level.height - 1) / 2,
       col: (level.width - 1) / 2
     });
 
-    this.targetLookAt.set(center.x, 0.12, center.z);
+    this.targetLookAt.set(center.x, trippy ? 0.2 : 0.12, center.z);
     this.targetCameraPosition.set(
       center.x + distance * 0.64,
-      distance * 1.22,
+      trippy ? distance * 1.02 : distance * 1.22,
       center.z + distance * 0.84
     );
     this.camera.position.copy(this.targetCameraPosition);
+    this.cameraUpTarget.set(0, 1, 0);
+    this.camera.up.copy(this.cameraUpTarget);
     this.camera.lookAt(this.targetLookAt);
 
-    this.cameraHalfHeight = Math.max(5.6, footprint * 1.18);
-    this.camera.zoom = 0.95;
+    this.cameraHalfHeight = trippy
+      ? Math.max(6.2, footprint * 1.26)
+      : Math.max(5.6, footprint * 1.18);
+    this.camera.zoom = trippy ? 0.9 : 0.95;
     this.camera.updateProjectionMatrix();
   }
 
@@ -533,19 +583,25 @@ export class GameRenderer {
 
   private updatePlatformForLevel(level: LevelData): void {
     this.disposePlatform();
+    const trippy = this.isTrippyLevel();
+
+    if (trippy) {
+      // Trippy levels are formed by tiles only; no separate base platform.
+      return;
+    }
 
     const boardWidth = Math.max(1, (level.width - 1) * TILE_STEP + 1);
     const boardHeight = Math.max(1, (level.height - 1) * TILE_STEP + 1);
     const radius = Math.max(boardWidth, boardHeight) * 0.78;
 
     const baseMaterial = new MeshStandardMaterial({
-      color: '#17263a',
-      roughness: 0.54,
-      metalness: 0.18,
-      emissive: '#24517a',
-      emissiveIntensity: 0.28
+      color: '#141d2a',
+      roughness: 0.62,
+      metalness: 0.08,
+      emissive: '#1f2c3f',
+      emissiveIntensity: 0.18
     });
-    const baseGeometry = new CylinderGeometry(radius, radius * 1.08, 0.52, 56);
+    const baseGeometry = new BoxGeometry(radius * 2.1, 0.52, radius * 2.1);
     this.platformMesh = new Mesh(baseGeometry, baseMaterial);
     this.platformMesh.position.y = -0.44;
     this.platformMesh.receiveShadow = true;
@@ -553,16 +609,19 @@ export class GameRenderer {
     this.boardGroup.add(this.platformMesh);
 
     const haloMaterial = new MeshStandardMaterial({
-      color: '#4f7eb8',
-      roughness: 0.32,
-      metalness: 0.08,
-      emissive: '#66a4e3',
-      emissiveIntensity: 0.4
+      color: '#2b3748',
+      roughness: 0.45,
+      metalness: 0.06,
+      emissive: '#364b63',
+      emissiveIntensity: 0.16
     });
-    const haloGeometry = new TorusGeometry(radius * 1.1, 0.03, 12, 84);
+    const haloGeometry = new BoxGeometry(
+      radius * 2.22,
+      0.06,
+      radius * 2.22
+    );
     this.platformHalo = new Mesh(haloGeometry, haloMaterial);
-    this.platformHalo.rotation.x = Math.PI / 2;
-    this.platformHalo.position.y = -0.17;
+    this.platformHalo.position.y = -0.12;
     this.boardGroup.add(this.platformHalo);
   }
 
@@ -633,6 +692,12 @@ export class GameRenderer {
     this.boardGroup.rotation.z = Math.sin(this.floatingTime * 0.11) * 0.009;
     const yawSmoothing = 1 - Math.pow(0.0005, delta);
     this.userYaw += (this.userYawTarget - this.userYaw) * yawSmoothing;
+    const orbitYawSmoothing = 1 - Math.pow(0.0008, delta);
+    const orbitPitchSmoothing = 1 - Math.pow(0.0008, delta);
+    this.cameraOrbitYaw +=
+      (this.cameraOrbitYawTarget - this.cameraOrbitYaw) * orbitYawSmoothing;
+    this.cameraOrbitPitch +=
+      (this.cameraOrbitPitchTarget - this.cameraOrbitPitch) * orbitPitchSmoothing;
     this.boardGroup.rotation.y = this.userYaw;
 
     for (const layer of this.starLayers) {
@@ -651,7 +716,9 @@ export class GameRenderer {
       layer.mesh.rotation.x = -0.19 + Math.sin(this.floatingTime * 0.04 + index) * 0.012;
     }
 
+    this.updateCameraTargets(delta);
     this.camera.position.lerp(this.targetCameraPosition, 1 - Math.pow(0.001, delta));
+    this.camera.up.lerp(this.cameraUpTarget, 1 - Math.pow(0.006, delta)).normalize();
     this.camera.lookAt(this.targetLookAt);
     this.renderer.render(this.scene, this.camera);
   };
@@ -663,6 +730,7 @@ export class GameRenderer {
 
     this.draggingYaw = true;
     this.dragLastX = event.clientX;
+    this.dragLastY = event.clientY;
     this.renderer.domElement.style.cursor = 'grabbing';
     event.preventDefault();
   };
@@ -673,7 +741,20 @@ export class GameRenderer {
     }
 
     const deltaX = event.clientX - this.dragLastX;
+    const deltaY = event.clientY - this.dragLastY;
     this.dragLastX = event.clientX;
+    this.dragLastY = event.clientY;
+
+    if (this.isTrippyLevel()) {
+      this.cameraOrbitYawTarget += deltaX * this.dragOrbitYawSensitivity;
+      this.cameraOrbitPitchTarget = clamp(
+        this.cameraOrbitPitchTarget - deltaY * this.dragOrbitPitchSensitivity,
+        -0.32,
+        0.78
+      );
+      return;
+    }
+
     this.userYawTarget += deltaX * this.dragYawSensitivity;
   };
 
@@ -685,6 +766,51 @@ export class GameRenderer {
     this.draggingYaw = false;
     this.renderer.domElement.style.cursor = 'grab';
   };
+
+  private updateCameraTargets(delta: number): void {
+    const trippy = this.isTrippyLevel();
+    const center = cubeCenterFor(this.currentLevel, this.currentSnapshot.cube.position);
+    const boardCenter = gridToWorld(this.currentLevel, {
+      row: (this.currentLevel.height - 1) / 2,
+      col: (this.currentLevel.width - 1) / 2
+    });
+
+    if (!trippy) {
+      this.targetLookAt.set(
+        center.x * 0.65 + boardCenter.x * 0.35,
+        0.2,
+        center.z * 0.65 + boardCenter.z * 0.35
+      );
+      return;
+    }
+
+    const radius = getPlanetRadius(this.currentLevel);
+    const orbitRadius = radius * 1.24;
+    const autoOrbit = this.floatingTime * 0.18;
+    const orbit = autoOrbit + this.cameraOrbitYaw;
+    const pitch = this.cameraOrbitPitch;
+    const horizontalRadius = orbitRadius * Math.cos(pitch);
+    const orbitHeight = orbitRadius * Math.sin(pitch);
+
+    this.targetLookAt.set(center.x, center.y, center.z);
+    this.targetCameraPosition.set(
+      center.x + Math.cos(orbit) * horizontalRadius,
+      center.y + orbitHeight,
+      center.z + Math.sin(orbit) * horizontalRadius
+    );
+    this.cameraUpTarget.set(0, 1, 0);
+
+    if (this.platformHalo) {
+      this.platformHalo.rotation.y += delta * 0.12;
+    }
+  }
+
+  private isTrippyLevel(): boolean {
+    return (
+      this.currentLevel.visualStyle === 'trippy-planet' ||
+      this.currentLevel.topology === 'torus'
+    );
+  }
 }
 
 function easeInOutCubic(value: number): number {
@@ -712,4 +838,12 @@ function vectorToDirection(x: number, z: number): Direction {
   }
 
   return z >= 0 ? 'south' : 'north';
+}
+
+function lerp(start: number, end: number, t: number): number {
+  return start + (end - start) * t;
+}
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value));
 }

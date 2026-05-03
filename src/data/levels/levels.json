@@ -1,4 +1,4 @@
-﻿[
+[
     {
         "id":  "level-1",
         "index":  1,
@@ -326,105 +326,6 @@
                   ]
     },
     {
-        "id":  "level-5",
-        "index":  5,
-        "name":  "Still Water",
-        "subtitle":  "A compact proof of depth.",
-        "hint":  "You are solving both a route puzzle and an orientation puzzle at the same time.",
-        "musicTrackId":  "afternoon-coffee-full",
-        "backgroundOverlays":  [
-                                   "/backgrounds/golden-stars/5.png",
-                                   "/backgrounds/golden-stars/8.png",
-                                   "/backgrounds/golden-stars/10.png"
-                               ],
-        "width":  5,
-        "height":  5,
-        "start":  {
-                      "row":  2,
-                      "col":  2
-                  },
-        "cubeFaceColors":  {
-                               "top":  "mint",
-                               "bottom":  "slate",
-                               "north":  "amber",
-                               "south":  "ocean",
-                               "east":  "lavender",
-                               "west":  "coral"
-                           },
-        "tiles":  [
-                      {
-                          "id":  "l5-a",
-                          "row":  2,
-                          "col":  2,
-                          "colorId":  "stone",
-                          "required":  false
-                      },
-                      {
-                          "id":  "l5-b",
-                          "row":  1,
-                          "col":  2,
-                          "colorId":  "ocean",
-                          "required":  true
-                      },
-                      {
-                          "id":  "l5-c",
-                          "row":  1,
-                          "col":  3,
-                          "colorId":  "coral",
-                          "required":  true
-                      },
-                      {
-                          "id":  "l5-d",
-                          "row":  2,
-                          "col":  3,
-                          "colorId":  "mint",
-                          "required":  true
-                      },
-                      {
-                          "id":  "l5-e",
-                          "row":  3,
-                          "col":  3,
-                          "colorId":  "amber",
-                          "required":  true
-                      },
-                      {
-                          "id":  "l5-f",
-                          "row":  3,
-                          "col":  2,
-                          "colorId":  "lavender",
-                          "required":  true
-                      },
-                      {
-                          "id":  "l5-g",
-                          "row":  3,
-                          "col":  1,
-                          "colorId":  "coral",
-                          "required":  true
-                      },
-                      {
-                          "id":  "l5-h",
-                          "row":  2,
-                          "col":  1,
-                          "colorId":  "mint",
-                          "required":  true
-                      },
-                      {
-                          "id":  "l5-i",
-                          "row":  1,
-                          "col":  1,
-                          "colorId":  "stone",
-                          "required":  false
-                      },
-                      {
-                          "id":  "l5-j",
-                          "row":  0,
-                          "col":  1,
-                          "colorId":  "amber",
-                          "required":  true
-                      }
-                  ]
-    },
-    {
         "id":  "level-6",
         "index":  6,
         "name":  "Open Meadow",
@@ -432,9 +333,7 @@
         "hint":  "The touching face is what captures each color tile.",
         "musicTrackId":  "meditative",
         "backgroundOverlays":  [
-                                   "/backgrounds/golden-stars/6.png",
-                                   "/backgrounds/golden-stars/7.png",
-                                   "/backgrounds/golden-stars/9.png"
+                                   "/backgrounds/golden-stars/1.png"
                                ],
         "width":  6,
         "height":  6,

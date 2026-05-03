@@ -32,6 +32,12 @@ export interface GridPosition {
   col: number;
 }
 
+export interface GridVector3 {
+  x: number;
+  y: number;
+  z: number;
+}
+
 export interface CubeOrientation {
   top: FaceKey;
   bottom: FaceKey;
@@ -72,6 +78,18 @@ export interface LevelData {
   tiles: TileDefinition[];
   musicTrackId?: MusicTrackId;
   backgroundOverlays?: string[];
+  topology?: 'plane' | 'torus';
+  visualStyle?: 'default' | 'trippy-planet';
+  mechanicsMode?: 'classic' | 'world-cube';
+}
+
+export interface WorldCubeRuntimeState {
+  faceNormal: GridVector3;
+  faceRight: GridVector3;
+  faceForward: GridVector3;
+  tileU: number;
+  tileV: number;
+  cubeOrientation: CubeOrientation;
 }
 
 export interface GameSnapshot {
@@ -80,6 +98,7 @@ export interface GameSnapshot {
   cube: CubeState;
   tiles: TileState[];
   won: boolean;
+  worldCubeState?: WorldCubeRuntimeState;
 }
 
 export interface MoveResult {

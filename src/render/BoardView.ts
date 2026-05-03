@@ -11,7 +11,7 @@ import {
 
 import { GameSnapshot, LevelData, TileState } from '../core/types';
 import { brighten, toColor } from './materials';
-import { TILE_HEIGHT, TILE_SIZE, gridToWorld } from './layout';
+import { TILE_HEIGHT, TILE_SIZE, getTileSurfaceTransform } from './layout';
 
 interface TileMeshEntry {
   mesh: Mesh;
@@ -34,7 +34,8 @@ export class BoardView {
   setLevel(level: LevelData, snapshot: GameSnapshot): void {
     this.clear();
 
-    const geometry = new BoxGeometry(TILE_SIZE, TILE_HEIGHT, TILE_SIZE);
+    const tileFootprint = TILE_SIZE;
+    const geometry = new BoxGeometry(tileFootprint, TILE_HEIGHT, tileFootprint);
 
     for (const tile of snapshot.tiles) {
       const color = tile.required ? toColor(tile.colorId) : toColor('#d9e1ea');
@@ -48,8 +49,9 @@ export class BoardView {
         emissiveIntensity: 0.02
       });
       const mesh = new Mesh(geometry, material);
-      const world = gridToWorld(level, tile);
-      mesh.position.set(world.x, TILE_HEIGHT / 2, world.z);
+      const surface = getTileSurfaceTransform(level, tile);
+      mesh.position.copy(surface.position);
+      mesh.quaternion.copy(surface.quaternion);
       mesh.scale.y = tile.captured ? 1.04 : 1;
       mesh.receiveShadow = true;
       mesh.castShadow = true;
@@ -62,15 +64,17 @@ export class BoardView {
       this.applyTileVisualState(entry, tile.captured, this.capturedAgeSeconds.get(tile.id) ?? 0);
     }
 
-    const plane = new Mesh(
-      new PlaneGeometry(level.width * 1.7, level.height * 1.7),
-      new ShadowMaterial({ opacity: 0.06 })
-    );
-    plane.rotation.x = -Math.PI / 2;
-    plane.position.y = 0.001;
-    plane.receiveShadow = true;
-    this.root.add(plane);
-    this.boardShadow = plane;
+    if (level.topology !== 'torus') {
+      const plane = new Mesh(
+        new PlaneGeometry(level.width * 1.7, level.height * 1.7),
+        new ShadowMaterial({ opacity: 0.06 })
+      );
+      plane.rotation.x = -Math.PI / 2;
+      plane.position.y = 0.001;
+      plane.receiveShadow = true;
+      this.root.add(plane);
+      this.boardShadow = plane;
+    }
   }
 
   updateSnapshot(snapshot: GameSnapshot): void {
