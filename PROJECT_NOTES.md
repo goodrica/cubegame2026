@@ -6,6 +6,8 @@
 
 This is the current placeholder title for a relaxing 3D puzzle game prototype.
 
+Current web build version: `1.2.0`. This repository state represents the browser/WebGL build using `TypeScript + Vite + Three.js`, not the Unity build.
+
 ## What We Are Trying To Build
 
 The goal of this project is to build a thoughtful, calming, modern 3D puzzle game centered around a rolling cube.
@@ -117,7 +119,7 @@ Open that address in a browser.
 
 ## Current Level Structure
 
-The prototype currently includes 9 handcrafted levels designed to teach the mechanic gradually:
+The playable campaign is currently built out through Level 35, with `Cubewalk Core` as the special `world-cube` level at Level 26. The early levels teach the mechanic gradually:
 
 1. Basic first match
 2. Orientation matters
@@ -129,7 +131,13 @@ The prototype currently includes 9 handcrafted levels designed to teach the mech
 8. Cross-lane setup puzzle (`Moon Garden`)
 9. Broad loop sequencing puzzle (`Aurora Loop`)
 
-All current levels are solver-verified via `npm run test`.
+Later classic levels expand into larger route-planning boards. The latest milestone additions are:
+- Levels 27-35: compact rectangle-style boards that add two floor tiles per level
+- Level 35: `Twelvefold Terrace`, with 32 floor tiles and 12 required captures
+
+Level 26 is `Cubewalk Core`, which uses the `world-cube` mechanic.
+
+New levels should be checked with the solver during authoring, then validated through the project test/build workflow.
 
 ## Current Visual Direction
 

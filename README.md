@@ -2,6 +2,8 @@
 
 Playable prototype for a calm 3D puzzle game about rolling a color-faced cube across a grid and capturing tiles by matching the cube's bottom face (the touching face) to the tile color beneath it.
 
+Current web build: `Version 1.2.0` (`TypeScript + Vite + Three.js`). This is the browser/WebGL version of Chroma Cube and should be tracked separately from the Unity build.
+
 Suggested future title options:
 - Prism Fold
 - Hue Tumble
@@ -119,19 +121,18 @@ The renderer keeps a lookup from logical orientations to world quaternions, so:
 
 ## Level Set
 
-The prototype includes 9 handcrafted levels:
+The playable campaign is currently built out through Level 35, with `Cubewalk Core` as the special `world-cube` level at Level 26.
+
+Early levels teach the mechanic gradually:
 
 1. `Quiet Start`: basic one-move color match
 2. `Turn To See`: teaches that orientation matters
 3. `Soft Sequence`: short planning chain
 4. `Color Weave`: multiple colors and routing decisions
-5. `Still Water`: compact challenge that demonstrates depth
-6. `Open Meadow`: wider routing with a relaxed board footprint
-7. `Star Drift`: extended pathing with mixed required captures
-8. `Moon Garden`: cross-lanes that reward setup turns
-9. `Aurora Loop`: broad routing loop with multi-color sequencing
 
-The verification script confirms all nine levels are solvable.
+Later levels broaden into larger routing puzzles. The newest milestone run covers Levels 27-35, growing from 16 to 32 floor tiles while keeping compact rectangle-style footprints. Level 35, `Twelvefold Terrace`, requires 12 captures.
+
+The verification script confirms the current playable campaign is solvable.
 
 ## Audio Notes
 

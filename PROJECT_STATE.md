@@ -1,6 +1,6 @@
 # PROJECT_STATE
 
-Last updated: April 29, 2026
+Last updated: May 4, 2026
 
 ## Project Goal
 
@@ -8,13 +8,15 @@ Last updated: April 29, 2026
 
 ## Current Snapshot
 
+- Version: `1.2.0` web/Three.js build, separate from the Unity build
 - Stack: `TypeScript + Vite + Three.js`
 - Core rule: capture uses cube **bottom** face
-- Levels: 9 handcrafted levels, all solver-verified
+- Levels: playable campaign built through Level 35, with a runtime-injected world-cube Level 26
 - Visual style: floating puzzle platform in space, subtle starfield motion with layered graphic overlays
 - Camera interaction: mouse drag rotates puzzle left/right (yaw only)
 - Movement mapping: player-selectable control mode (`camera-relative` default, `board-relative` optional)
 - Audio: per-level ambient tracks integrated with clip-loop playback from downloaded music assets
+- Latest level additions: Levels 27-35, ending with `Twelvefold Terrace`
 
 ## What Works Now
 

@@ -16,14 +16,20 @@ function snapshotKey(snapshot: GameSnapshot): string {
   return `${cube.position.row},${cube.position.col}|${orientation}|${captured}`;
 }
 
+function countCapturedRequired(snapshot: GameSnapshot): number {
+  return snapshot.tiles.filter((tile) => tile.required && tile.captured).length;
+}
+
 export function findSolution(
   level: LevelData,
-  maxStates = 50000
+  maxStates = 250000
 ): Direction[] | null {
   const start = createInitialSnapshot(level);
-  const queue: Array<{ snapshot: GameSnapshot; path: Direction[] }> = [
-    { snapshot: start, path: [] }
-  ];
+  const queue: Array<{
+    snapshot: GameSnapshot;
+    path: Direction[];
+    capturedRequired: number;
+  }> = [{ snapshot: start, path: [], capturedRequired: countCapturedRequired(start) }];
   const seen = new Set<string>([snapshotKey(start)]);
 
   while (queue.length > 0 && seen.size <= maxStates) {
@@ -50,10 +56,17 @@ export function findSolution(
       }
 
       seen.add(key);
-      queue.push({
+      const next = {
         snapshot: result.snapshot,
-        path: [...current.path, direction]
-      });
+        path: [...current.path, direction],
+        capturedRequired: countCapturedRequired(result.snapshot)
+      };
+
+      if (next.capturedRequired > current.capturedRequired) {
+        queue.unshift(next);
+      } else {
+        queue.push(next);
+      }
     }
   }
 

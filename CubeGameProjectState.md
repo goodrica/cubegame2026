@@ -1,6 +1,6 @@
 ﻿# CubeGame Project State Checkpoint
 
-Last updated: April 29, 2026
+Last updated: May 4, 2026
 
 ## 1) Project Goal
 
@@ -10,6 +10,8 @@ Build a polished, playable prototype of a relaxing 3D puzzle game (`Chroma Cube`
 - A tile is captured when the **cube's bottom/touching face color** matches the tile color.
 - Levels are handcrafted and progressively teach planning/orientation.
 - Visual tone is calm, minimal, atmospheric, and readable.
+
+Current version marker: `1.2.0` web/Three.js build. Keep this version line distinct from the separate Unity build.
 
 ---
 
@@ -70,7 +72,7 @@ Build a polished, playable prototype of a relaxing 3D puzzle game (`Chroma Cube`
 
 ### Data and verification
 - `src/data/levels/levels.json`
-  - Current handcrafted levels (Level 1 through Level 9).
+  - Current classic handcrafted levels.
 - `src/debug/solver.ts`
   - Solvability search utility.
 - `scripts/runChecks.ts`
@@ -87,11 +89,11 @@ Build a polished, playable prototype of a relaxing 3D puzzle game (`Chroma Cube`
 - Undo, restart, pause, level select, and next-level flow are implemented.
 
 ### Level/content status
-- 9 handcrafted levels exist.
+- The playable campaign is built out through Level 35, with a runtime-injected world-cube level at Level 26.
 - Latest additions:
-  - Level 8: `Moon Garden`
-  - Level 9: `Aurora Loop`
-- Solver currently finds all levels solvable.
+  - Levels 27-35 add two floor tiles per level, from 16 to 32.
+  - Level 35: `Twelvefold Terrace`, with 12 required captures.
+- `npm run test` verifies the current playable campaign.
 
 ### Visual/audio status
 - Floating platform look implemented.
@@ -130,7 +132,7 @@ Build a polished, playable prototype of a relaxing 3D puzzle game (`Chroma Cube`
    - Stronger target border/glow/pattern treatment.
 2. Add touch support for yaw rotation.
 3. Add optional reset-view action (snap yaw to default).
-4. Expand level set beyond Level 9 with solver checks.
+4. Continue expanding the level set with solver checks.
 5. Optional bundle/chunk optimization pass.
 
 ---

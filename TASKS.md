@@ -1,6 +1,6 @@
 # TASKS
 
-Last updated: April 29, 2026
+Last updated: May 4, 2026
 
 ## In Progress
 
@@ -21,7 +21,7 @@ Last updated: April 29, 2026
 
 ## Backlog
 
-1. More handcrafted levels (2-4 additional) focused on bottom-face planning beyond Level 9.
+1. More handcrafted levels focused on bottom-face planning and late-game route readability.
 2. Accessibility layer:
    - Colorblind-safe patterns on cube faces and tiles.
 3. Performance pass:
@@ -43,3 +43,4 @@ Last updated: April 29, 2026
 10. Added control mode toggle (`camera-relative` default, `board-relative` option).
 11. Fixed restart reliability by canceling active animations and resetting interaction lock state.
 12. Added Level 8 (`Moon Garden`) and Level 9 (`Aurora Loop`) with solver verification.
+13. Built the playable campaign out through Level 35, with Levels 27-35 adding two floor tiles per level and Level 35 requiring 12 captures.

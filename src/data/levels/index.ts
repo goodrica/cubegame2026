@@ -38,18 +38,23 @@ const NEW_LEVEL_FIVE: LevelData = {
   ]
 };
 
+const CAMPAIGN_CLASSIC_LEVEL_LIMIT = 35;
+const WORLD_CUBE_LEVEL_INDEX = 26;
+
 const baseLevels = rawLevels as LevelData[];
-const levelsWithoutFive = baseLevels.filter((level) => level.index !== 5 && level.id !== 'level-5');
-const lastIndex = levelsWithoutFive.reduce(
-  (max, level) => Math.max(max, level.index),
-  0
+const levelsWithoutFive = baseLevels.filter(
+  (level) =>
+    level.index <= CAMPAIGN_CLASSIC_LEVEL_LIMIT &&
+    level.index !== WORLD_CUBE_LEVEL_INDEX &&
+    level.index !== 5 &&
+    level.id !== 'level-5'
 );
-const levelFiveAsLast: LevelData = {
+const worldCubeLevel: LevelData = {
   ...NEW_LEVEL_FIVE,
-  index: lastIndex + 1
+  index: WORLD_CUBE_LEVEL_INDEX
 };
 
-export const LEVELS = [...levelsWithoutFive, levelFiveAsLast]
+export const LEVELS = [...levelsWithoutFive, worldCubeLevel]
   .sort((a, b) => a.index - b.index)
   .map((level) => ({
     ...level,
